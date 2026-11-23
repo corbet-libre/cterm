@@ -747,7 +747,7 @@ impl SessionState {
         // idempotent instead of wrapping the public count to `u32::MAX`.
         let _ = self
             .attached_clients
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |count| {
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |count| {
                 Some(count.saturating_sub(1))
             });
     }

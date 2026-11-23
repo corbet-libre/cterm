@@ -1,16 +1,24 @@
 schema = 1
 project = "cterm"
 
-# Linux requires existing GTK/Wayland/protobuf/native tools. macOS/Windows/FreeBSD and UI runtime/compatibility gates remain separate; canonical dirty WIP is not included.
-
-[checks.linux]
-kind = "commands"
-commands = [["bash", ".ci/linux.sh"]]
-cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["nix", "--version"]]
+# Forgejo verify job (2026-11-23). The manifest was a Crow-era one (scheduler "crow", a pinned tool revision, jobs .ci/linux.sh and .ci/ui.sh that `nix develop` a flake.nix this repository does
+# not carry); Crow is retired, so nothing ran and the dependency pull requests had no verdict. The Linux checks of the GitHub workflow now: formatting, clippy with warnings denied and the library
+# tests of every crate but the macOS and Windows front ends. The GTK 4 / libadwaita / protobuf libraries come from .ci/gtk-shell.nix (repository-owned; the checks enter it explicitly).
+# The Wayland pane UI gate (.ci/ui.sh, weston) and the gRPC integration test stay declared but outside this verify job until the flake they need is committed.
 
 [checks.fmt]
 kind = "cargo"
 actions = ["fmt"]
+
+[checks.lint]
+kind = "commands"
+commands = [["nix-shell", ".ci/gtk-shell.nix", "--run", "cargo clippy --workspace --exclude cterm-cocoa --exclude cterm-win32 --all-targets --locked -- -D warnings"]]
+cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["nix", "--version"]]
+
+[checks.test]
+kind = "commands"
+commands = [["nix-shell", ".ci/gtk-shell.nix", "--run", "cargo test --workspace --exclude cterm-cocoa --exclude cterm-win32 --lib --locked"]]
+cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["nix", "--version"]]
 
 [checks.ui]
 kind = "commands"
@@ -18,10 +26,11 @@ commands = [["bash", ".ci/ui.sh"]]
 cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["nix", "--version"], ["weston", "--version"]]
 
 [render]
-tool_revision = "77a5ac18542750de020ebf753d22c3200530282b"
+render_schema = 2
 
 [jobs.verify]
-scheduler = "crow"
-checks = ["linux", "fmt", "ui"]
-workflow = "repository-jobs"
-command = ["bash", ".ci/run-cached.sh"]
+scheduler = "forgejo"
+runs_on = "linux"
+checks = ["fmt", "lint", "test"]
+workflow = "ci"
+command = ["ccid:run-declared-checks"]

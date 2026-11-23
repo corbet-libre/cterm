@@ -154,7 +154,7 @@ impl TtyTransferController {
 }
 
 fn decrement_queued(queued: &AtomicUsize) {
-    let _ = queued.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |count| {
+    let _ = queued.try_update(Ordering::SeqCst, Ordering::SeqCst, |count| {
         Some(count.saturating_sub(1))
     });
 }

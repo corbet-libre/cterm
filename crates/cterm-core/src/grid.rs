@@ -233,8 +233,8 @@ impl Grid {
         }
 
         // Clear the bottom rows
-        for i in (bottom - count)..bottom {
-            self.rows[i].clear();
+        for row in &mut self.rows[(bottom - count)..bottom] {
+            row.clear();
         }
 
         scrolled_out
@@ -253,8 +253,8 @@ impl Grid {
         }
 
         // Clear the top rows
-        for i in top..top + count {
-            self.rows[i].clear();
+        for row in &mut self.rows[top..top + count] {
+            row.clear();
         }
     }
 

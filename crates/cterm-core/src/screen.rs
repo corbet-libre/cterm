@@ -2884,8 +2884,14 @@ impl Screen {
         // Resize tab stops array to match new width
         self.tab_stops.resize(width, false);
         // Set default tab stops (every 8 columns) for new columns
-        for i in old_width..width {
-            self.tab_stops[i] = i % 8 == 0;
+        for (i, stop) in self
+            .tab_stops
+            .iter_mut()
+            .enumerate()
+            .take(width)
+            .skip(old_width)
+        {
+            *stop = i % 8 == 0;
         }
 
         self.extra_cursors.retain_within(height, width);

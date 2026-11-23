@@ -120,11 +120,7 @@ impl StreamingFileReceiver {
         self.base64_buffer.push(byte);
 
         // Decode when we have enough base64 data
-        if self.base64_buffer.len() >= BASE64_CHUNK_SIZE && !self.decode_chunk() {
-            return false;
-        }
-
-        true
+        !(self.base64_buffer.len() >= BASE64_CHUNK_SIZE && !self.decode_chunk())
     }
 
     /// Feed multiple base64 bytes at once
