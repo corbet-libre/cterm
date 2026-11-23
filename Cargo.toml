@@ -118,7 +118,7 @@ nix = { version = "0.31.3", default-features = false, features = ["fs", "mman"] 
 memmap2 = "0.9.11"
 
 # gRPC
-tower = "0.4"
+tower = "0.5"
 hyper-util = { version = "0.1", features = ["tokio"] }
 tonic = "0.12"
 prost = "0.13"
