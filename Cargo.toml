@@ -68,7 +68,7 @@ url = "2.5.8"
 
 # Config
 serde = { version = "1", features = ["derive", "rc"] }
-toml = "0.8"
+toml = "1.0"
 directories = "6"
 tempfile = "3"
 filetime = "0.2"
