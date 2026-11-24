@@ -283,7 +283,10 @@ mod tests {
     fn managed_daemon_auth_proof_known_answer() {
         let secret = DaemonAuthSecret::from_bytes([0x42; DAEMON_AUTH_SECRET_BYTES]);
         let proof = managed_daemon_auth_proof(&secret, &request(7), &response());
-        assert_eq!(hex(&proof), "156b65031a6bc01414a582eff0c599684113822dad65762c50058726381ec61b");
+        assert_eq!(
+            hex(&proof),
+            "156b65031a6bc01414a582eff0c599684113822dad65762c50058726381ec61b"
+        );
     }
 
     fn response() -> HandshakeResponse {
