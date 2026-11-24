@@ -122,7 +122,7 @@ tower = "0.4"
 hyper-util = { version = "0.1", features = ["tokio"] }
 tonic = "0.12"
 prost = "0.13"
-prost-types = "0.13"
+prost-types = "0.14"
 tokio-stream = { version = "0.1", features = ["net"] }
 uuid = { version = "1", features = ["v4"] }
 
