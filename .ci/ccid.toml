@@ -20,6 +20,13 @@ kind = "commands"
 commands = [["nix-shell", ".ci/gtk-shell.nix", "--run", "cargo test --workspace --exclude cterm-cocoa --exclude cterm-win32 --lib --locked"]]
 cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["nix", "--version"]]
 
+# Release builds ship wasmi with tail-call dispatch (wasmi's build script enables it at opt-level 2/3 without debug assertions), the debug test run above uses the portable loop. This runs the
+# plugin sandbox tests (fuel, limits, recursion cap, memory64, validation) on the shipped dispatch as well.
+[checks.test-release-plugin-host]
+kind = "commands"
+commands = [["nix-shell", ".ci/gtk-shell.nix", "--run", "cargo test --release --locked -p cterm-plugin-host --lib"]]
+cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["nix", "--version"]]
+
 [checks.ui]
 kind = "commands"
 commands = [["bash", ".ci/ui.sh"]]
@@ -31,6 +38,6 @@ render_schema = 2
 [jobs.verify]
 scheduler = "forgejo"
 runs_on = "linux"
-checks = ["fmt", "lint", "test"]
+checks = ["fmt", "lint", "test", "test-release-plugin-host"]
 workflow = "ci"
 command = ["ccid:run-declared-checks"]

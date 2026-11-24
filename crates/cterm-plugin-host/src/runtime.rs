@@ -500,6 +500,16 @@ allow = [{allow}]
     }
 
     #[test]
+    fn unbounded_recursion_traps_instead_of_overflowing_the_host() {
+        let error = run(
+            r#"(module (func $f (call $f)) (func (export "_start") (call $f)))"#,
+            &["cterm:new-tab"],
+        )
+        .unwrap_err();
+        assert!(matches!(error, RunnerError::GuestExecution(_)), "{error:?}");
+    }
+
+    #[test]
     fn infinite_loop_exhausts_fuel() {
         let error = run(LOOP, &["cterm:new-tab"]).unwrap_err();
         assert!(matches!(
