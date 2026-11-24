@@ -59,7 +59,7 @@ thiserror = "2"
 parking_lot = "0.12"
 
 # Parser
-vte = "0.13"
+vte = { version = "0.15", default-features = false }
 
 # General
 anyhow = "1"

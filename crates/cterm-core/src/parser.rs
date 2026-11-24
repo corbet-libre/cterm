@@ -366,9 +366,7 @@ impl Parser {
             notification_icon_cache: &mut self.notification_icon_cache,
             sixel: &mut self.sixel,
         };
-        for &byte in bytes {
-            self.state_machine.advance(&mut performer, byte);
-        }
+        self.state_machine.advance(&mut performer, bytes);
     }
 
     fn finish_streaming_file_direct(

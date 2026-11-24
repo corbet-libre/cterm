@@ -542,15 +542,11 @@ mod tests {
             for &byte in chunk {
                 match interceptor.advance(byte) {
                     InterceptorResult::Forward(bytes) => {
-                        for &forwarded in bytes.as_slice() {
-                            parser.advance(&mut performer, forwarded);
-                        }
+                        parser.advance(&mut performer, bytes.as_slice());
                     }
                     InterceptorResult::Replay(bytes) => bytes
                         .replay(|chunk| {
-                            for &forwarded in chunk {
-                                parser.advance(&mut performer, forwarded);
-                            }
+                            parser.advance(&mut performer, chunk);
                         })
                         .expect("replay buffered sequence"),
                     InterceptorResult::Swallow => {}
@@ -567,9 +563,7 @@ mod tests {
     fn run_bare(input: &[u8]) -> RecordingPerformer {
         let mut parser = vte::Parser::new();
         let mut performer = RecordingPerformer::default();
-        for &byte in input {
-            parser.advance(&mut performer, byte);
-        }
+        parser.advance(&mut performer, input);
         performer
     }
 
