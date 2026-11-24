@@ -99,7 +99,7 @@ rsurl = { version = "0.1.1", default-features = false, features = ["purecrypto-t
 sha2 = "0.11"
 hmac = "0.13"
 purecrypto = { version = "0.10", default-features = false, features = ["cipher", "ec"] }
-getrandom = "0.3"
+getrandom = "0.4"
 zeroize = { version = "1", features = ["derive"] }
 semver = "1"
 libc = "0.2"
