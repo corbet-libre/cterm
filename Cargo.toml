@@ -128,14 +128,14 @@ tokio-stream = { version = "0.1", features = ["net"] }
 uuid = { version = "1", features = ["v4"] }
 
 # GTK4
-gtk4 = "0.9"
-libadwaita = "0.7"
-glib = "0.20"
-gio = "0.20"
-gdk4 = "0.9"
-cairo-rs = { version = "0.20", features = ["png"] }
-pango = "0.20"
-pangocairo = "0.20"
+gtk4 = "0.11"
+libadwaita = "0.9"
+glib = "0.22"
+gio = "0.22"
+gdk4 = "0.11"
+cairo-rs = { version = "0.22", features = ["png"] }
+pango = "0.22"
+pangocairo = "0.22"
 
 # macOS native (objc2 ecosystem)
 objc2 = "0.6"
