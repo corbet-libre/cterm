@@ -503,6 +503,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e65b9ac28430d193e8cc280c5a814c5c9a5b820c57ad8611f348d46e2550554f"
 
 [[package]]
+name = "compcol"
+version = "0.7.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fbe9a1760292869e621e78fe025e3588acfbf29b2947758aacd2eb31cc179dd3"
+
+[[package]]
+name = "compcol"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f4be160df80e77bdf4902bb026c6a0f6c700ec7793379c26305d45e293e17b8c"
+
+[[package]]
 name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2203,18 +2215,6 @@ dependencies = [
 
 [[package]]
 name = "nix"
-version = "0.30.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "74523f3a35e05aba87a1d978330aef40f67b0304ac79c1c00b294c9830543db6"
-dependencies = [
- "bitflags 2.11.0",
- "cfg-if",
- "cfg_aliases",
- "libc",
-]
-
-[[package]]
-name = "nix"
 version = "0.31.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf20d2fde8ff38632c426f1165ed7436270b44f199fc55284c38276f9db47c3d"
@@ -2838,7 +2838,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1195836298100c210d42f26ce46a5b3ec520c51eb3acd00397e27bdf4faa0f5b"
 dependencies = [
  "cacrt",
- "compcol",
+ "compcol 0.4.7",
 ]
 
 [[package]]
@@ -2846,18 +2846,19 @@ name = "purecrypto"
 version = "0.10.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "36f943243cf00add6222fc0decfc3a17f37942bd82e8465a9d354eeb13822263"
+dependencies = [
+ "compcol 0.8.0",
+]
 
 [[package]]
 name = "puressh"
-version = "0.1.3"
+version = "0.2.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0901b3b4995c5ace9b1ea6c066c4bdbb0e95660be809a885a1dd319f78b5072"
+checksum = "f01cf7f3c71453d6a4621225bea4633860aa7d94a23e420c4487e6b098e90eb5"
 dependencies = [
- "compcol",
+ "compcol 0.7.9",
  "libc",
- "nix 0.30.1",
- "purecrypto 0.6.20",
- "zeroize",
+ "purecrypto 0.10.6",
 ]
 
 [[package]]
@@ -3004,7 +3005,7 @@ version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "deeea88db31ff8538bbc01bb0959be30b640286a78a91858a7c58de7072926b6"
 dependencies = [
- "compcol",
+ "compcol 0.4.7",
  "psl2",
  "purecrypto 0.6.20",
  "zeroize",

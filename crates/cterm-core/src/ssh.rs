@@ -469,6 +469,24 @@ fn parse_chain(config: &SshConfig) -> Result<(Vec<ChainHop>, ChainHop), PtyError
     Ok((hops, target))
 }
 
+/// Cipher preference order of puressh 0.1.3 (same for both directions).
+const PINNED_CIPHERS: &[&str] = &[
+    "chacha20-poly1305@openssh.com",
+    "aes256-gcm@openssh.com",
+    "aes128-gcm@openssh.com",
+    "aes256-ctr",
+    "aes192-ctr",
+    "aes128-ctr",
+];
+
+/// MAC preference order of puressh 0.1.3 (ignored for AEAD ciphers).
+const PINNED_MACS: &[&str] = &[
+    "hmac-sha2-256-etm@openssh.com",
+    "hmac-sha2-512-etm@openssh.com",
+    "hmac-sha2-256",
+    "hmac-sha2-512",
+];
+
 /// Build a per-connection puressh [`Config`] carrying the strict known-hosts
 /// policy (and UI prompt hooks). Each hop of a chain gets its own `Config`
 /// (the value is consumed by `connect`), all sharing one loaded store.
@@ -483,17 +501,23 @@ fn hop_client_config(
         policy.on_unknown = TofuAction::Prompt(make_tofu(prompt.clone(), false));
         policy.on_mismatch = TofuAction::Prompt(make_tofu(prompt, true));
     }
-    Config {
-        host_key_policy: HostKeyPolicy::KnownHosts(policy),
-        timeout: None,
-        algorithms: puressh::client::AlgoOverrides {
-            // `Some(true)` advertises `zlib@openssh.com` ahead of `none`; the
-            // server picks `none` if it lacks zlib, so this is always safe to
-            // offer. `None` (the default) advertises `none` only.
-            compression: config.compress.then_some(true),
-            ..Default::default()
-        },
-    }
+    // puressh 0.2 marks `Config` and `AlgoOverrides` `#[non_exhaustive]`, so
+    // they are built with `Config::new` plus field assignment. `Config::new`
+    // sets `timeout: None`, default algorithms and no pinned host key, the
+    // same values the struct literal used.
+    let mut algorithms = puressh::client::AlgoOverrides::default();
+    // `Some(true)` advertises `zlib@openssh.com` ahead of `none`; the
+    // server picks `none` if it lacks zlib, so this is always safe to
+    // offer. `None` (the default) advertises `none` only.
+    algorithms.compression = config.compress.then_some(true);
+    // puressh 0.2 changed its built-in MAC and cipher preference lists
+    // (umac and hmac-sha1 added, AES-128 preferred over AES-256). Pin both to
+    // the puressh 0.1.3 lists so the order offered on the wire is unchanged.
+    // `host_key_algorithms` is deliberately left unset so puressh keeps its
+    // own known_hosts-based host-key ordering.
+    algorithms.ciphers = Some(PINNED_CIPHERS.iter().map(|s| s.to_string()).collect());
+    algorithms.macs = Some(PINNED_MACS.iter().map(|s| s.to_string()).collect());
+    Config::new(HostKeyPolicy::KnownHosts(policy)).with_algorithms(algorithms)
 }
 
 /// Authenticate `client` as `user` using the credential set derived from
