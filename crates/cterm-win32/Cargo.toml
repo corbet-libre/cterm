@@ -21,7 +21,7 @@ native-windows-gui = "1.0"
 native-windows-derive = "1.0"
 
 # Windows APIs for Direct2D, DirectWrite, etc.
-windows = { version = "0.60", features = [
+windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_Graphics_Direct2D",
     "Win32_Graphics_Direct2D_Common",
@@ -45,7 +45,9 @@ windows = { version = "0.60", features = [
 ]}
 # Required by `windows::core::implement`; pin it to the binding version so the
 # generated COM implementation cannot resolve another transitive windows-core.
-windows-core = "0.60"
+windows-core = "0.62"
+# D2D point type of the windows 0.62 Direct2D bindings; pinned to the binding version like windows-core.
+windows-numerics = "0.3"
 
 # Common dependencies
 parking_lot.workspace = true

@@ -5442,7 +5442,7 @@ pub fn register_window_class() -> windows::core::Result<()> {
 
     let atom = unsafe { RegisterClassExW(&wc) };
     if atom == 0 {
-        return Err(windows::core::Error::from_win32());
+        return Err(windows::core::Error::from_thread());
     }
 
     Ok(())
@@ -5489,7 +5489,7 @@ pub fn create_window(config: &Config, theme: &Theme) -> windows::core::Result<HW
             .new_tab_with_options(opts, args.initial_title(config), args.title.is_some())
             .map_err(|e| {
                 log::error!("Failed to create initial tab: {}", e);
-                windows::core::Error::from_win32()
+                windows::core::Error::from_thread()
             })?;
     }
 
@@ -5591,7 +5591,7 @@ pub fn create_window_from_upgrade(
         .build()
         .map_err(|e| {
             log::error!("Failed to create tokio runtime: {}", e);
-            windows::core::Error::from_win32()
+            windows::core::Error::from_thread()
         })?;
 
     let templates = match cterm_app::load_sticky_tabs() {
@@ -5759,7 +5759,7 @@ pub fn create_window_from_upgrade(
     if !any_restored {
         state.new_tab().map_err(|e| {
             log::error!("Failed to create initial tab: {}", e);
-            windows::core::Error::from_win32()
+            windows::core::Error::from_thread()
         })?;
     }
 

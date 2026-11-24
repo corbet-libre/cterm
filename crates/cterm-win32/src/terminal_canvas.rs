@@ -17,8 +17,7 @@ use cterm_ui::theme::Theme;
 use windows::core::{Interface, PCWSTR};
 use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Direct2D::Common::{
-    D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_COLOR_F, D2D1_PIXEL_FORMAT, D2D_POINT_2F, D2D_RECT_F,
-    D2D_SIZE_U,
+    D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_COLOR_F, D2D1_PIXEL_FORMAT, D2D_RECT_F, D2D_SIZE_U,
 };
 use windows::Win32::Graphics::Direct2D::{
     D2D1CreateFactory, ID2D1Factory, ID2D1HwndRenderTarget, ID2D1RenderTarget,
@@ -37,6 +36,7 @@ use windows::Win32::Graphics::DirectWrite::{
 };
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
 use windows::Win32::UI::WindowsAndMessaging::GetClientRect;
+use windows_numerics::Vector2;
 
 use crate::dpi::DpiInfo;
 
@@ -770,9 +770,9 @@ impl TerminalRenderer {
                 }
             }
 
-            let origin = D2D_POINT_2F {
-                x: text_x,
-                y: text_y,
+            let origin = Vector2 {
+                X: text_x,
+                Y: text_y,
             };
             unsafe {
                 base.DrawTextLayout(
@@ -804,10 +804,10 @@ impl TerminalRenderer {
             let strike_y = y + cell_height / 2.0;
             unsafe {
                 base.DrawLine(
-                    D2D_POINT_2F { x, y: strike_y },
-                    D2D_POINT_2F {
-                        x: x + cell_width,
-                        y: strike_y,
+                    Vector2 { X: x, Y: strike_y },
+                    Vector2 {
+                        X: x + cell_width,
+                        Y: strike_y,
                     },
                     fg_brush.as_ref().unwrap(),
                     1.0,
@@ -819,10 +819,10 @@ impl TerminalRenderer {
         if pass == GridPass::Foreground && visible && attrs.contains(CellAttrs::OVERLINE) {
             unsafe {
                 base.DrawLine(
-                    D2D_POINT_2F { x, y: y + 1.0 },
-                    D2D_POINT_2F {
-                        x: x + cell_width,
-                        y: y + 1.0,
+                    Vector2 { X: x, Y: y + 1.0 },
+                    Vector2 {
+                        X: x + cell_width,
+                        Y: y + 1.0,
                     },
                     fg_brush.as_ref().unwrap(),
                     1.0,
@@ -897,11 +897,11 @@ impl TerminalRenderer {
     ) {
         let draw_segment = |from_x: f32, from_y: f32, to_x: f32, to_y: f32| unsafe {
             target.DrawLine(
-                D2D_POINT_2F {
-                    x: from_x,
-                    y: from_y,
+                Vector2 {
+                    X: from_x,
+                    Y: from_y,
                 },
-                D2D_POINT_2F { x: to_x, y: to_y },
+                Vector2 { X: to_x, Y: to_y },
                 brush,
                 1.0,
                 None,
@@ -1083,9 +1083,9 @@ impl TerminalRenderer {
                     }
                 }
 
-                let origin = D2D_POINT_2F {
-                    x: text_x,
-                    y: text_y,
+                let origin = Vector2 {
+                    X: text_x,
+                    Y: text_y,
                 };
                 unsafe {
                     base.DrawTextLayout(origin, &layout, &text_brush, Default::default());

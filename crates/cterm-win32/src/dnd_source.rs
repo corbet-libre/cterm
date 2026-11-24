@@ -757,7 +757,7 @@ impl CtermDragData {
             unsafe {
                 let _ = windows::Win32::Foundation::GlobalFree(Some(handle));
             }
-            return Err(windows::core::Error::from_win32());
+            return Err(windows::core::Error::from_thread());
         }
         unsafe {
             std::ptr::copy_nonoverlapping(data.as_ptr(), locked as *mut u8, data.len());
