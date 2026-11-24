@@ -2452,6 +2452,16 @@ mod tests {
         assert_ne!(hashed, hash_machine_id("other-machine"));
     }
 
+    /// Known-answer vector (HMAC-SHA256, key `tty-dnd-protocol-machine-id`),
+    /// computed independently with Python's hmac module.
+    #[test]
+    fn machine_id_hash_known_answer() {
+        assert_eq!(
+            hash_machine_id("test-machine"),
+            "1:e28887abefdd91d6054c8996f3f0489747b275806b9f3c1b385ffbf834bc0ad8"
+        );
+    }
+
     #[test]
     fn peer_classification_fails_closed() {
         let local = hash_machine_id("local");

@@ -112,6 +112,11 @@ fn execute(
         .consume_fuel(true)
         .enforced_limits(EnforcedLimits::strict())
         .ignore_custom_sections(true)
+        // memory64 guard: the wasmi `memory64` cargo feature is deliberately not
+        // enabled in Cargo.toml, so memory64 modules fail to compile (test
+        // `memory64_modules_are_rejected_at_compile`). Cargo unifies features,
+        // and wasmi's own default feature set includes memory64: never enable
+        // wasmi default features here.
         .wasm_multi_memory(false)
         .wasm_tail_call(false)
         .set_max_recursion_depth(256)
@@ -306,6 +311,7 @@ mod tests {
     use super::*;
 
     const LOOP: &str = include_str!("../tests/fixtures/loop.wat");
+    const DEEP_RECURSION: &str = include_str!("../tests/fixtures/deep_recursion.wat");
     const MEMORY_GROWTH: &str = include_str!("../tests/fixtures/memory_growth.wat");
     const STDOUT_FLOOD: &str = include_str!("../tests/fixtures/stdout_flood.wat");
     const STDERR_FLOOD: &str = include_str!("../tests/fixtures/stderr_flood.wat");
@@ -500,22 +506,26 @@ allow = [{allow}]
     }
 
     #[test]
-    fn unbounded_recursion_traps_instead_of_overflowing_the_host() {
-        let error = run(
-            r#"(module (func $f (call $f)) (func (export "_start") (call $f)))"#,
-            &["cterm:new-tab"],
-        )
-        .unwrap_err();
-        assert!(matches!(error, RunnerError::GuestExecution(_)), "{error:?}");
-    }
-
-    #[test]
     fn infinite_loop_exhausts_fuel() {
         let error = run(LOOP, &["cterm:new-tab"]).unwrap_err();
         assert!(matches!(
             error,
             RunnerError::GuestExecution(ref source)
                 if source.as_trap_code() == Some(TrapCode::OutOfFuel)
+        ));
+    }
+
+    /// The recursion cap (`set_max_recursion_depth(256)` in `execute`) is what
+    /// bounds the call path under tail-call dispatch: unbounded guest
+    /// recursion must trap with a stack overflow, never run out of fuel first
+    /// and never crash the host.
+    #[test]
+    fn unbounded_recursion_traps_with_stack_overflow() {
+        let error = run(DEEP_RECURSION, &["cterm:new-tab"]).unwrap_err();
+        assert!(matches!(
+            error,
+            RunnerError::GuestExecution(ref source)
+                if source.as_trap_code() == Some(TrapCode::StackOverflow)
         ));
     }
 
