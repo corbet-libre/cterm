@@ -7,10 +7,10 @@ use cterm_plugin_api::{
     PluginBundle, PluginPackageError, WireError, MAX_FRAME_BYTES,
 };
 use thiserror::Error;
-use wasi_common::pipe::{ReadPipe, WritePipe};
 use wasmi::{
     Config, EnforcedLimits, Engine, Linker, Module, Store, StoreLimits, StoreLimitsBuilder,
 };
+use wasmi_wasi::wasi_common::pipe::{ReadPipe, WritePipe};
 use wasmi_wasi::{WasiCtx, WasiCtxBuilder};
 
 use crate::framing::BoundedOutput;
@@ -112,7 +112,6 @@ fn execute(
         .consume_fuel(true)
         .enforced_limits(EnforcedLimits::strict())
         .ignore_custom_sections(true)
-        .wasm_memory64(false)
         .wasm_multi_memory(false)
         .wasm_tail_call(false)
         .set_max_recursion_depth(256)
@@ -477,6 +476,27 @@ allow = [{allow}]
     fn guest_has_no_environment_or_preopened_directories() {
         let output = run(EMPTY_AMBIENT_STATE, &["cterm:new-tab"]).unwrap();
         assert_eq!(output.response().actions[0].id, "cterm:new-tab");
+    }
+
+    #[test]
+    fn memory64_modules_are_rejected_at_compile() {
+        let error = run(
+            r#"(module (memory i64 1) (func (export "_start")))"#,
+            &["cterm:new-tab"],
+        )
+        .unwrap_err();
+        assert!(matches!(error, RunnerError::Compile(_)), "{error:?}");
+    }
+
+    #[test]
+    fn modules_that_fail_validation_are_rejected_at_compile() {
+        // `i32.add` on an empty stack parses as text but is invalid Wasm.
+        let error = run(
+            r#"(module (func (export "_start") i32.add drop))"#,
+            &["cterm:new-tab"],
+        )
+        .unwrap_err();
+        assert!(matches!(error, RunnerError::Compile(_)), "{error:?}");
     }
 
     #[test]
