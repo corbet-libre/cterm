@@ -261,6 +261,31 @@ mod tests {
         }
     }
 
+    fn hex(bytes: &[u8]) -> String {
+        bytes.iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    /// RFC 4231 test case 2: pins the HMAC-SHA256 primitive itself.
+    #[test]
+    fn hmac_sha256_matches_rfc4231_case_2() {
+        let mut mac = Hmac::<Sha256>::new_from_slice(b"Jefe").unwrap();
+        mac.update(b"what do ya want for nothing?");
+        assert_eq!(
+            hex(&mac.finalize().into_bytes()),
+            "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+        );
+    }
+
+    /// Known-answer vector for the managed-daemon proof, computed with
+    /// hmac 0.12 / sha2 0.10 before the RustCrypto 0.13/0.11 upgrade, so the
+    /// upgrade is shown to leave the MAC computation byte-identical.
+    #[test]
+    fn managed_daemon_auth_proof_known_answer() {
+        let secret = DaemonAuthSecret::from_bytes([0x42; DAEMON_AUTH_SECRET_BYTES]);
+        let proof = managed_daemon_auth_proof(&secret, &request(7), &response());
+        assert_eq!(hex(&proof), "156b65031a6bc01414a582eff0c599684113822dad65762c50058726381ec61b");
+    }
+
     fn response() -> HandshakeResponse {
         HandshakeResponse {
             daemon_id: "instance".to_string(),
