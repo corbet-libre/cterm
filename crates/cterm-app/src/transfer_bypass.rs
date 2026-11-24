@@ -145,6 +145,18 @@ pub fn b85decode(text: &str) -> Option<Vec<u8>> {
 // Credential encoding / verification
 // ---------------------------------------------------------------------------
 
+/// Lowercase hex encoding of a digest. sha2 0.11 digest outputs no longer
+/// implement `LowerHex`, so the formatting is explicit; the output is
+/// identical to the former `{:x}` rendering.
+pub(crate) fn hex_lower(bytes: &[u8]) -> String {
+    use std::fmt::Write as _;
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        let _ = write!(out, "{byte:02x}");
+    }
+    out
+}
+
 /// Encode a `sha256:` bypass credential, mirroring Kitty's `encode_bypass`:
 /// `sha256:` + hex(`SHA256(request_id + ";" + password)`).
 pub fn encode_bypass_credential(request_id: &str, password: &str) -> String {
@@ -152,7 +164,7 @@ pub fn encode_bypass_credential(request_id: &str, password: &str) -> String {
     hasher.update(request_id.as_bytes());
     hasher.update(b";");
     hasher.update(password.as_bytes());
-    format!("sha256:{:x}", hasher.finalize())
+    format!("sha256:{}", hex_lower(&hasher.finalize()))
 }
 
 fn constant_time_str_eq(left: &str, right: &str) -> bool {
@@ -393,7 +405,7 @@ pub fn encrypt_bypass_credential(
 /// nothing and reveals nothing on its own; the raw credential (and the
 /// configured password) must never be logged.
 pub fn hash_bypass_token(wire_bypass: &str) -> String {
-    format!("{:x}", Sha256::digest(wire_bypass.as_bytes()))
+    hex_lower(&Sha256::digest(wire_bypass.as_bytes()))
 }
 
 /// Current time as nanoseconds since the Unix epoch, for the ±5-minute
@@ -757,6 +769,15 @@ mod tests {
             Some(first.private_bytes()),
             NOW_NS
         ));
+    }
+
+    /// SHA-256("abc") from FIPS 180-2: pins digest + hex rendering.
+    #[test]
+    fn sha256_hex_matches_fips_vector() {
+        assert_eq!(
+            hex_lower(&Sha256::digest(b"abc")),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
     }
 
     #[test]

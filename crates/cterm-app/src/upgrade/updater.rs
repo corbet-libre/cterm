@@ -531,7 +531,7 @@ impl Updater {
         let file_data = std::fs::read(file_path)?;
         let mut hasher = Sha256::new();
         hasher.update(&file_data);
-        let actual_hash = format!("{:x}", hasher.finalize());
+        let actual_hash = crate::transfer_bypass::hex_lower(&hasher.finalize());
 
         if actual_hash != expected_hash {
             return Err(UpdateError::ChecksumMismatch);
@@ -545,7 +545,7 @@ impl Updater {
         let file_data = std::fs::read(file_path)?;
         let mut hasher = Sha256::new();
         hasher.update(&file_data);
-        let actual_hash = format!("{:x}", hasher.finalize());
+        let actual_hash = crate::transfer_bypass::hex_lower(&hasher.finalize());
 
         Ok(actual_hash.to_lowercase() == expected_hash.to_lowercase())
     }

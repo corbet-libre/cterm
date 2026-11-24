@@ -1381,7 +1381,7 @@ impl DndSource {
 /// fixed key `tty-dnd-protocol-machine-id`, hex-encoded with a `1:` prefix.
 /// Hashing keeps the stable machine identifier out of the scrollback/PTY log.
 pub fn hash_machine_id(raw_id: &str) -> String {
-    use hmac::{Hmac, Mac};
+    use hmac::{Hmac, KeyInit, Mac};
     use sha2::Sha256;
     let mut mac = Hmac::<Sha256>::new_from_slice(MACHINE_ID_HMAC_KEY)
         .expect("HMAC-SHA256 accepts any key length");
