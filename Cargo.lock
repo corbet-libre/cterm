@@ -928,7 +928,7 @@ dependencies = [
  "winapi",
  "windows 0.101.0",
  "windows-core 0.62.2",
- "windows-numerics 0.3.1",
+ "windows-numerics 0.101.0",
 ]
 
 [[package]]
