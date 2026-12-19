@@ -47,7 +47,7 @@ windows = { version = "0.101", features = [
 # generated COM implementation cannot resolve another transitive windows-core.
 windows-core = "0.62"
 # D2D point type of the windows 0.62 Direct2D bindings; pinned to the binding version like windows-core.
-windows-numerics = "0.3"
+windows-numerics = "0.101"
 
 # Common dependencies
 parking_lot.workspace = true
